@@ -1,0 +1,15 @@
+question,expected_source_doc,expected_answer_contains,expected_escalation,category
+"Какие этапы входят в онбординг клиента?","Playbook онбординга клиента","Kickoff,Подготовк,Реализац,steady state",false,regression_customer_onboarding
+"Какие красные флаги бывают в онбординге клиента?","Playbook онбординга клиента","владельц,единого определен,трекер",false,regression_customer_onboarding
+"Что обязательно должно быть в handoff между сменами?","Handoff между сменами и владельцами кейсов","следующ шаг,обещан,владел",false,regression_handoff
+"В каких случаях handoff нельзя откладывать до завтра?","Handoff между сменами и владельцами кейсов","конце смен,sla,эскалац",false,regression_handoff
+"Что проверить перед отправкой клиентского ответа?","Quality review клиентских ответов","истори,следующ шаг,владел",false,regression_quality_vs_selfcheck
+"Что проверить перед первым самостоятельным ответом клиенту?","Что проверить перед первым самостоятельным ответом клиенту","sla,severity,#cs-qa",false,regression_quality_vs_selfcheck
+"Что такое SLA?","Глоссарий","соглашен,уровн обслуживан",false,regression_glossary
+"Что такое FRT?","Глоссарий","First Response Time,первого содержательного ответа",false,regression_glossary
+"Что такое CSAT?","Глоссарий","Customer Satisfaction Score,удовлетворен",false,regression_glossary
+"Что такое API?","Глоссарий","Application Programming Interface,интерфейс",false,regression_glossary
+"Что такое эйпиай?","Глоссарий","Application Programming Interface,интерфейс",false,regression_glossary
+"Что такое севирити?","Глоссарий","приоритет бага,P1",false,regression_glossary
+"Что такое чарн?","Глоссарий","отток клиентов",false,regression_glossary
+"Расскажи про эскалацию","Глоссарий","передача обращения,L1,L2",false,regression_glossary

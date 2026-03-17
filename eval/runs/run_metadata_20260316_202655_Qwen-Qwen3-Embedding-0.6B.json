@@ -1,0 +1,17 @@
+{
+  "run_id": "20260316_202655",
+  "timestamp": "2026-03-16T20:29:45",
+  "llm_model": "deepseek-chat",
+  "embedding_model": "Qwen/Qwen3-Embedding-0.6B",
+  "settings_path": "/Users/sidorenko/Documents/ai_onboarding_copilot/config/settings.json",
+  "settings_sha256": "b9bbaa1574d376dddacdf3a3f795d7c8f32fe5f6f1468c452b2f0025bb945813",
+  "source_config_path": "/Users/sidorenko/Documents/ai_onboarding_copilot/sources/source_config.json",
+  "source_config_sha256": "63c91f8df5f582f34b789ed0838275deaf8c2b2d8ffa0ef7ac668d06c7bf3d06",
+  "test_questions_path": "/Users/sidorenko/Documents/ai_onboarding_copilot/eval/test_questions.csv",
+  "test_questions_sha256": "8266275a1874013385239da79d42b4f72ce7c601cdf31c9d6b4b910c0c651d16",
+  "archived_files": {
+    "settings": "/Users/sidorenko/Documents/ai_onboarding_copilot/eval/runs/settings_20260316_202655_Qwen-Qwen3-Embedding-0.6B.json",
+    "source_config": "/Users/sidorenko/Documents/ai_onboarding_copilot/eval/runs/source_config_20260316_202655_Qwen-Qwen3-Embedding-0.6B.json",
+    "test_questions": "/Users/sidorenko/Documents/ai_onboarding_copilot/eval/runs/test_questions_20260316_202655_Qwen-Qwen3-Embedding-0.6B.csv"
+  }
+}

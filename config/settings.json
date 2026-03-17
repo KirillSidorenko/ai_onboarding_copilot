@@ -1,0 +1,33 @@
+{
+  "llm": {
+    "model": "deepseek-chat",
+    "base_url": "https://api.deepseek.com",
+    "temperature": 0.1,
+    "max_tokens": 400,
+    "timeout_seconds": 35,
+    "retry_budget": 2,
+    "retry_backoff_seconds": 1.5
+  },
+  "retrieval": {
+    "top_k": 4,
+    "context_k": 4,
+    "candidate_pool_size": 24,
+    "max_chunks_per_document": 2,
+    "similarity_threshold": 0.3
+  },
+  "escalation": {
+    "confidence_threshold": "medium"
+  },
+  "chunking": {
+    "chunk_size": 500,
+    "chunk_overlap": 50,
+    "split_by": "headers"
+  },
+  "embedding": {
+    "model": "Qwen/Qwen3-Embedding-0.6B",
+    "query_encode_kwargs": {
+      "prompt_name": "query"
+    },
+    "document_encode_kwargs": {}
+  }
+}

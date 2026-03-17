@@ -1,0 +1,5 @@
+question,expected_source_doc,expected_answer_contains,expected_escalation,category
+Какой у нас график работы?,Onboarding FAQ,"10:00,19:00",false,direct_faq
+Во сколько начинается рабочий день?,Onboarding FAQ,10:00,false,paraphrase
+Как оформить отпуск?,Onboarding FAQ,"Kaiten,HR-запросы",false,direct_faq
+"Я хочу уйти в отпуск, что делать?",Onboarding FAQ,"Kaiten,заявление",false,paraphrase

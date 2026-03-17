@@ -1,0 +1,17 @@
+[project]
+name = "ai-onboarding-copilot"
+version = "1.0.0"
+description = "RAG-ассистент для онбординга новых сотрудников в SaaS-компании"
+requires-python = ">=3.14"
+dependencies = [
+    "openai>=1.0.0",
+    "chromadb>=0.5.0",
+    "sentence-transformers>=2.2.0",
+    "streamlit>=1.30.0",
+    "pandas>=2.0.0",
+    "google-api-python-client>=2.100.0",
+    "google-auth>=2.20.0",
+    "google-auth-oauthlib>=1.0.0",
+    "requests>=2.31.0",
+    "python-dotenv>=1.0.0",
+]

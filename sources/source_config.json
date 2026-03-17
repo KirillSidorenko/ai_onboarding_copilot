@@ -1,0 +1,315 @@
+{
+  "version": 2,
+  "active": {
+    "google_drive": {
+      "enabled": true,
+      "entries": [
+        {
+          "entry_id": "google_drive:document:15cLw07jPMzS_h6ATEqFh-NfY5pWrJPq9fvH0kFJCEHo",
+          "kind": "document",
+          "id": "15cLw07jPMzS_h6ATEqFh-NfY5pWrJPq9fvH0kFJCEHo",
+          "title": "Onboarding FAQ — CS/Ops команда",
+          "url": "https://docs.google.com/document/d/15cLw07jPMzS_h6ATEqFh-NfY5pWrJPq9fvH0kFJCEHo",
+          "enabled": true,
+          "include_subfolders": false
+        },
+        {
+          "entry_id": "google_drive:document:1PmEs4GjmYGYGXoBWIRkPpPDgjqIU3CdAzPzNRC1QCF8",
+          "kind": "document",
+          "id": "1PmEs4GjmYGYGXoBWIRkPpPDgjqIU3CdAzPzNRC1QCF8",
+          "title": "Глоссарий — термины CS/Ops команды",
+          "url": "https://docs.google.com/document/d/1PmEs4GjmYGYGXoBWIRkPpPDgjqIU3CdAzPzNRC1QCF8",
+          "enabled": true,
+          "include_subfolders": false
+        },
+        {
+          "entry_id": "google_drive:document:1h2upEKg_DiZGH1rdoge9nRM4G-TbNh3Krf4O5-XGwl0",
+          "kind": "document",
+          "id": "1h2upEKg_DiZGH1rdoge9nRM4G-TbNh3Krf4O5-XGwl0",
+          "title": "Регламенты и правила — CS/Ops команда",
+          "url": "https://docs.google.com/document/d/1h2upEKg_DiZGH1rdoge9nRM4G-TbNh3Krf4O5-XGwl0",
+          "enabled": true,
+          "include_subfolders": false
+        },
+        {
+          "entry_id": "google_drive:document:1Z-7JOaY2xinmSo_a8II4WtmDAgTIzXUNhDiFVVzVCQE",
+          "kind": "document",
+          "id": "1Z-7JOaY2xinmSo_a8II4WtmDAgTIzXUNhDiFVVzVCQE",
+          "title": "Настройка инструментов — гайд для новых сотрудников",
+          "url": "https://docs.google.com/document/d/1Z-7JOaY2xinmSo_a8II4WtmDAgTIzXUNhDiFVVzVCQE",
+          "enabled": true,
+          "include_subfolders": false
+        },
+        {
+          "entry_id": "google_drive:document:1IpWXaj2SrmBEzLoYF4BflAa0DXRYovaGQCFcnG0OmcQ",
+          "kind": "document",
+          "id": "1IpWXaj2SrmBEzLoYF4BflAa0DXRYovaGQCFcnG0OmcQ",
+          "title": "Данные для аналитики",
+          "url": "https://docs.google.com/document/d/1IpWXaj2SrmBEzLoYF4BflAa0DXRYovaGQCFcnG0OmcQ/edit?tab=t.0#heading=h.9m04hs7280sz",
+          "enabled": true,
+          "include_subfolders": false
+        }
+      ]
+    },
+    "kaiten": {
+      "enabled": true,
+      "space_id": "748476",
+      "entries": [
+        {
+          "entry_id": "kaiten:board:1696476",
+          "kind": "board",
+          "board_id": "1696476",
+          "title": "Тикеты поддержки",
+          "url": "/space/748476/board/1696476",
+          "enabled": true,
+          "column_ids": []
+        },
+        {
+          "entry_id": "kaiten:board:1696856",
+          "kind": "board",
+          "board_id": "1696856",
+          "title": "Онбоардинг новичков",
+          "url": "/space/748476/board/1696856",
+          "enabled": true,
+          "column_ids": []
+        }
+      ]
+    },
+    "yandex_wiki": {
+      "enabled": true,
+      "entries": [
+        {
+          "entry_id": "yandex_wiki:article:onboarding/policies",
+          "kind": "article",
+          "slug": "onboarding/policies",
+          "title": "onboarding/policies",
+          "url": "https://wiki.yandex.ru/onboarding/policies",
+          "enabled": true,
+          "include_descendants": false
+        },
+        {
+          "entry_id": "yandex_wiki:article:onboarding/sla",
+          "kind": "article",
+          "slug": "onboarding/sla",
+          "title": "onboarding/sla",
+          "url": "https://wiki.yandex.ru/onboarding/sla",
+          "enabled": true,
+          "include_descendants": false
+        },
+        {
+          "entry_id": "yandex_wiki:article:onboarding/procedures",
+          "kind": "article",
+          "slug": "onboarding/procedures",
+          "title": "onboarding/procedures",
+          "url": "https://wiki.yandex.ru/onboarding/procedures",
+          "enabled": true,
+          "include_descendants": false
+        },
+        {
+          "entry_id": "yandex_wiki:article:onboarding/handoffs",
+          "kind": "article",
+          "slug": "onboarding/handoffs",
+          "title": "onboarding/handoffs",
+          "url": "https://wiki.yandex.ru/onboarding/handoffs",
+          "enabled": true,
+          "include_descendants": false
+        },
+        {
+          "entry_id": "yandex_wiki:article:onboarding/incident-communication",
+          "kind": "article",
+          "slug": "onboarding/incident-communication",
+          "title": "onboarding/incident-communication",
+          "url": "https://wiki.yandex.ru/onboarding/incident-communication",
+          "enabled": true,
+          "include_descendants": false
+        },
+        {
+          "entry_id": "yandex_wiki:article:onboarding/quality-review",
+          "kind": "article",
+          "slug": "onboarding/quality-review",
+          "title": "onboarding/quality-review",
+          "url": "https://wiki.yandex.ru/onboarding/quality-review",
+          "enabled": true,
+          "include_descendants": false
+        },
+        {
+          "entry_id": "yandex_wiki:article:onboarding/knowledge-base-maintenance",
+          "kind": "article",
+          "slug": "onboarding/knowledge-base-maintenance",
+          "title": "onboarding/knowledge-base-maintenance",
+          "url": "https://wiki.yandex.ru/onboarding/knowledge-base-maintenance",
+          "enabled": true,
+          "include_descendants": false
+        },
+        {
+          "entry_id": "yandex_wiki:article:onboarding/customer-onboarding-playbook",
+          "kind": "article",
+          "slug": "onboarding/customer-onboarding-playbook",
+          "title": "onboarding/customer-onboarding-playbook",
+          "url": "https://wiki.yandex.ru/onboarding/customer-onboarding-playbook",
+          "enabled": true,
+          "include_descendants": false
+        }
+      ]
+    }
+  },
+  "draft": {
+    "google_drive": {
+      "enabled": true,
+      "entries": [
+        {
+          "entry_id": "google_drive:document:15cLw07jPMzS_h6ATEqFh-NfY5pWrJPq9fvH0kFJCEHo",
+          "kind": "document",
+          "id": "15cLw07jPMzS_h6ATEqFh-NfY5pWrJPq9fvH0kFJCEHo",
+          "title": "Onboarding FAQ — CS/Ops команда",
+          "url": "https://docs.google.com/document/d/15cLw07jPMzS_h6ATEqFh-NfY5pWrJPq9fvH0kFJCEHo",
+          "enabled": true,
+          "include_subfolders": false
+        },
+        {
+          "entry_id": "google_drive:document:1PmEs4GjmYGYGXoBWIRkPpPDgjqIU3CdAzPzNRC1QCF8",
+          "kind": "document",
+          "id": "1PmEs4GjmYGYGXoBWIRkPpPDgjqIU3CdAzPzNRC1QCF8",
+          "title": "Глоссарий — термины CS/Ops команды",
+          "url": "https://docs.google.com/document/d/1PmEs4GjmYGYGXoBWIRkPpPDgjqIU3CdAzPzNRC1QCF8",
+          "enabled": true,
+          "include_subfolders": false
+        },
+        {
+          "entry_id": "google_drive:document:1h2upEKg_DiZGH1rdoge9nRM4G-TbNh3Krf4O5-XGwl0",
+          "kind": "document",
+          "id": "1h2upEKg_DiZGH1rdoge9nRM4G-TbNh3Krf4O5-XGwl0",
+          "title": "Регламенты и правила — CS/Ops команда",
+          "url": "https://docs.google.com/document/d/1h2upEKg_DiZGH1rdoge9nRM4G-TbNh3Krf4O5-XGwl0",
+          "enabled": true,
+          "include_subfolders": false
+        },
+        {
+          "entry_id": "google_drive:document:1Z-7JOaY2xinmSo_a8II4WtmDAgTIzXUNhDiFVVzVCQE",
+          "kind": "document",
+          "id": "1Z-7JOaY2xinmSo_a8II4WtmDAgTIzXUNhDiFVVzVCQE",
+          "title": "Настройка инструментов — гайд для новых сотрудников",
+          "url": "https://docs.google.com/document/d/1Z-7JOaY2xinmSo_a8II4WtmDAgTIzXUNhDiFVVzVCQE",
+          "enabled": true,
+          "include_subfolders": false
+        },
+        {
+          "entry_id": "google_drive:document:1IpWXaj2SrmBEzLoYF4BflAa0DXRYovaGQCFcnG0OmcQ",
+          "kind": "document",
+          "id": "1IpWXaj2SrmBEzLoYF4BflAa0DXRYovaGQCFcnG0OmcQ",
+          "title": "Данные для аналитики",
+          "url": "https://docs.google.com/document/d/1IpWXaj2SrmBEzLoYF4BflAa0DXRYovaGQCFcnG0OmcQ/edit?tab=t.0#heading=h.9m04hs7280sz",
+          "enabled": true,
+          "include_subfolders": false
+        }
+      ]
+    },
+    "kaiten": {
+      "enabled": true,
+      "space_id": "748476",
+      "entries": [
+        {
+          "entry_id": "kaiten:board:1696476",
+          "kind": "board",
+          "board_id": "1696476",
+          "title": "Тикеты поддержки",
+          "url": "/space/748476/board/1696476",
+          "enabled": true,
+          "column_ids": []
+        },
+        {
+          "entry_id": "kaiten:board:1696856",
+          "kind": "board",
+          "board_id": "1696856",
+          "title": "Онбоардинг новичков",
+          "url": "/space/748476/board/1696856",
+          "enabled": true,
+          "column_ids": []
+        }
+      ]
+    },
+    "yandex_wiki": {
+      "enabled": true,
+      "entries": [
+        {
+          "entry_id": "yandex_wiki:article:onboarding/policies",
+          "kind": "article",
+          "slug": "onboarding/policies",
+          "title": "onboarding/policies",
+          "url": "https://wiki.yandex.ru/onboarding/policies",
+          "enabled": true,
+          "include_descendants": false
+        },
+        {
+          "entry_id": "yandex_wiki:article:onboarding/sla",
+          "kind": "article",
+          "slug": "onboarding/sla",
+          "title": "onboarding/sla",
+          "url": "https://wiki.yandex.ru/onboarding/sla",
+          "enabled": true,
+          "include_descendants": false
+        },
+        {
+          "entry_id": "yandex_wiki:article:onboarding/procedures",
+          "kind": "article",
+          "slug": "onboarding/procedures",
+          "title": "onboarding/procedures",
+          "url": "https://wiki.yandex.ru/onboarding/procedures",
+          "enabled": true,
+          "include_descendants": false
+        },
+        {
+          "entry_id": "yandex_wiki:article:onboarding/handoffs",
+          "kind": "article",
+          "slug": "onboarding/handoffs",
+          "title": "onboarding/handoffs",
+          "url": "https://wiki.yandex.ru/onboarding/handoffs",
+          "enabled": true,
+          "include_descendants": false
+        },
+        {
+          "entry_id": "yandex_wiki:article:onboarding/incident-communication",
+          "kind": "article",
+          "slug": "onboarding/incident-communication",
+          "title": "onboarding/incident-communication",
+          "url": "https://wiki.yandex.ru/onboarding/incident-communication",
+          "enabled": true,
+          "include_descendants": false
+        },
+        {
+          "entry_id": "yandex_wiki:article:onboarding/quality-review",
+          "kind": "article",
+          "slug": "onboarding/quality-review",
+          "title": "onboarding/quality-review",
+          "url": "https://wiki.yandex.ru/onboarding/quality-review",
+          "enabled": true,
+          "include_descendants": false
+        },
+        {
+          "entry_id": "yandex_wiki:article:onboarding/knowledge-base-maintenance",
+          "kind": "article",
+          "slug": "onboarding/knowledge-base-maintenance",
+          "title": "onboarding/knowledge-base-maintenance",
+          "url": "https://wiki.yandex.ru/onboarding/knowledge-base-maintenance",
+          "enabled": true,
+          "include_descendants": false
+        },
+        {
+          "entry_id": "yandex_wiki:article:onboarding/customer-onboarding-playbook",
+          "kind": "article",
+          "slug": "onboarding/customer-onboarding-playbook",
+          "title": "onboarding/customer-onboarding-playbook",
+          "url": "https://wiki.yandex.ru/onboarding/customer-onboarding-playbook",
+          "enabled": true,
+          "include_descendants": false
+        }
+      ]
+    }
+  },
+  "metadata": {
+    "created_at": "2026-03-17T00:00:00Z",
+    "updated_at": "2026-03-17T09:23:44Z",
+    "draft_changed_at": "2026-03-17T09:12:46Z",
+    "draft_saved_at": "2026-03-17T09:23:44Z"
+  }
+}

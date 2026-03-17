@@ -1,0 +1,19 @@
+{
+  "version": 1,
+  "enabled": false,
+  "interval_hours": 24,
+  "status": "success",
+  "message": "База знаний успешно обновлена.",
+  "last_started_at": "2026-03-17T09:23:44Z",
+  "last_finished_at": "2026-03-17T09:24:59Z",
+  "last_success_at": "2026-03-17T09:24:59Z",
+  "last_error": "",
+  "last_trigger": "publish",
+  "manual_run_requested_at": null,
+  "queued_action": null,
+  "queued_message": "",
+  "progress_phase": "Готово",
+  "progress_details": "Обновление успешно завершено.",
+  "progress_percent": 100,
+  "next_run_at": null
+}

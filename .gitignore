@@ -1,0 +1,29 @@
+# Environment
+.env
+.env.*
+!.env.example
+google_credentials.json
+token.json
+token_google_docs_writer.json
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# ChromaDB
+chroma_db/
+
+# Logs
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db

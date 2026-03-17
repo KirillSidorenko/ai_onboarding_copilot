@@ -1,0 +1,45 @@
+{
+  "google_docs": {
+    "enabled": true,
+    "documents": [
+      {
+        "id": "15cLw07jPMzS_h6ATEqFh-NfY5pWrJPq9fvH0kFJCEHo",
+        "title": "Onboarding FAQ — CS/Ops команда",
+        "url": "https://docs.google.com/document/d/15cLw07jPMzS_h6ATEqFh-NfY5pWrJPq9fvH0kFJCEHo"
+      },
+      {
+        "id": "1PmEs4GjmYGYGXoBWIRkPpPDgjqIU3CdAzPzNRC1QCF8",
+        "title": "Глоссарий — термины CS/Ops команды",
+        "url": "https://docs.google.com/document/d/1PmEs4GjmYGYGXoBWIRkPpPDgjqIU3CdAzPzNRC1QCF8"
+      },
+      {
+        "id": "1h2upEKg_DiZGH1rdoge9nRM4G-TbNh3Krf4O5-XGwl0",
+        "title": "Регламенты и правила — CS/Ops команда",
+        "url": "https://docs.google.com/document/d/1h2upEKg_DiZGH1rdoge9nRM4G-TbNh3Krf4O5-XGwl0"
+      },
+      {
+        "id": "1Z-7JOaY2xinmSo_a8II4WtmDAgTIzXUNhDiFVVzVCQE",
+        "title": "Настройка инструментов — гайд для новых сотрудников",
+        "url": "https://docs.google.com/document/d/1Z-7JOaY2xinmSo_a8II4WtmDAgTIzXUNhDiFVVzVCQE"
+      }
+    ]
+  },
+  "kaiten": {
+    "enabled": true,
+    "board_ids": [
+      "1696476",
+      "1696856"
+    ],
+    "space_id": "748476",
+    "_comment": "Первое пространство: Тикеты поддержки (1696476) и Онбоардинг новичков (1696856)"
+  },
+  "yandex_wiki": {
+    "enabled": false,
+    "page_slugs": [
+      "onboarding/policies",
+      "onboarding/sla",
+      "onboarding/procedures"
+    ],
+    "_comment": "Seed-статьи лежат в kb/yandex_wiki/. После sync_yandex_wiki.py включите источник."
+  }
+}
