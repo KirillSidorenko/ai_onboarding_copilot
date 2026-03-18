@@ -94,16 +94,16 @@ cp .env.example .env
 uv run python -m src.ingest
 ```
 
-### 3.1. Наполнение Yandex Wiki стартовыми статьями
+### 3.1. Синхронизация live-страниц Yandex Wiki
 
-В репозитории есть версионируемый seed-контент для Wiki в `kb/yandex_wiki/`. Сначала заполните `YANDEX_OAUTH_TOKEN` и `YANDEX_CLOUD_ORG_ID`, затем выполните:
+Скрипт смотрит только в саму Yandex Wiki и обновляет metadata для `yandex_wiki` entries в `sources/source_config.json`:
 
 ```bash
 uv run python scripts/sync_yandex_wiki.py --dry-run
 uv run python scripts/sync_yandex_wiki.py
 ```
 
-После публикации включите Yandex Wiki в active/draft registry через `sources/source_config.json` или `src/admin_app.py`, затем заново запустите ingestion.
+После этого при необходимости перепроверьте включённые entries в `sources/source_config.json` или `src/admin_app.py`, затем заново запустите ingestion.
 
 Если API отвечает `FORCED_SYNC_REQUIRED`, откройте Yandex Wiki в браузере под тем же аккаунтом и завершите первичную авторизацию во фронтенде, затем повторите `sync_yandex_wiki.py`.
 
@@ -121,9 +121,76 @@ uv run python scripts/reformat_google_docs.py
 ### 4. Запуск
 
 ```bash
-uv run streamlit run src/app.py
-uv run streamlit run src/admin_app.py
+uv run streamlit run src/app.py --server.port 8501
+uv run streamlit run src/admin_app.py --server.port 8502
 ```
+
+- Chat UI: [http://localhost:8501](http://localhost:8501)
+- Admin UI: [http://localhost:8502](http://localhost:8502)
+
+### 4.1. Какие интерфейсы есть в проекте
+
+В проекте два отдельных Streamlit-интерфейса:
+
+- `src/app.py` — пользовательский чат. Отвечает только по `active` версии базы знаний.
+- `src/admin_app.py` — админка управления источниками знаний, расписанием refresh и публикацией изменений.
+
+Это разделение сделано специально:
+
+- пользователи продолжают задавать вопросы в чате, пока админ редактирует `draft`-источники;
+- изменения в источниках не попадают в runtime мгновенно;
+- в чат попадает только опубликованная и переиндексированная версия KB.
+
+### 4.2. Как работает интерфейс управления источниками
+
+`src/admin_app.py` открывает экран **«Управление базой знаний»** с тремя вкладками:
+
+- `Обзор` — summary по `active` и `draft`, таблица текущих draft-источников, статус последнего refresh.
+- `Источники` — добавление, включение, выключение и удаление источников.
+- `Обновление знаний` — расписание автообновления, ручной refresh и публикация draft.
+
+#### Источники
+
+На вкладке `Источники` админ может:
+
+- вставить ссылку на Google Doc или Google Drive folder;
+- вставить ссылку на Kaiten board;
+- вставить ссылку на статью Yandex Wiki;
+- включать и выключать платформы и отдельные entries;
+- удалять entries из черновика;
+- менять `Kaiten space_id`;
+- нажать большую кнопку **«Обновить базу знаний»**, которая публикует текущий `draft` в `active` и запускает переиндексацию.
+
+Поддерживаемая гранулярность источников в UI:
+
+- Google: отдельный Google Doc или папка Google Drive;
+- Kaiten: доска целиком или выбранные колонки;
+- Yandex Wiki: отдельная статья или целый раздел.
+
+Важно: изменения на вкладке `Источники` сохраняются в `draft` автоматически. Пока админ не запустил публикацию, чат продолжает работать по старой `active` базе знаний.
+
+#### Обновление знаний
+
+На вкладке `Обновление знаний` доступны два разных действия:
+
+- **Обновить active KB сейчас** — переиндексировать уже опубликованные источники без изменения списка источников.
+- **Опубликовать draft и обновить KB** — взять текущий `draft`, сделать его `active` и затем переиндексировать KB.
+
+Во время refresh админка показывает:
+
+- очередь или активный статус задачи;
+- текущую фазу (`Google Docs`, `Kaiten`, `Yandex Wiki`, `Эмбеддинги`, `ChromaDB`, `Готово`);
+- процент выполнения;
+- подробный текст текущего шага.
+
+Чат в это время показывает maintenance-статус и временно не принимает новые вопросы, пока не завершится переключение active KB.
+
+### 4.3. Где хранятся настройки админки
+
+- `sources/source_config.json` — реестр источников в модели `active` / `draft`
+- `config/kb_refresh.json` — расписание, очередь и статус refresh
+
+Обычно эти файлы не нужно редактировать вручную: основной сценарий — через `src/admin_app.py`.
 
 ## Структура проекта
 
@@ -136,8 +203,6 @@ ai_onboarding_copilot/
 │   ├── process_as_is.md        # Текущий процесс онбординга
 │   ├── process_to_be.md        # Целевой процесс с копилотом
 │   └── workflow_design.md      # Mermaid-диаграммы архитектуры и flow
-├── kb/
-│   └── yandex_wiki/            # Seed-статьи для публикации в Yandex Wiki
 ├── sources/                    # Loaders для платформ
 │   ├── google_docs_loader.py   # Google Docs + папки Google Drive
 │   ├── google_workspace.py     # Общий readonly helper для Docs + Drive
@@ -146,7 +211,7 @@ ai_onboarding_copilot/
 │   ├── yandex_wiki_loader.py   # Yandex Wiki API
 │   └── source_config.json      # Active/draft registry источников
 ├── scripts/
-│   └── sync_yandex_wiki.py     # Create/update страниц из локального seed-контента
+│   └── sync_yandex_wiki.py     # Refresh metadata Yandex Wiki entries из live Wiki
 │   └── reformat_google_docs.py # Нормализация markdown-like Google Docs в native formatting
 ├── src/                        # Core pipeline
 │   ├── ingest.py               # Load → chunk → embed → temp collection → swap
