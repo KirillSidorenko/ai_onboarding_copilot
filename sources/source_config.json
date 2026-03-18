@@ -82,7 +82,7 @@
           "entry_id": "yandex_wiki:article:onboarding/policies",
           "kind": "article",
           "slug": "onboarding/policies",
-          "title": "onboarding/policies",
+          "title": "Политики и стандарты работы CS/Ops",
           "url": "https://wiki.yandex.ru/onboarding/policies",
           "enabled": true,
           "include_descendants": false
@@ -91,7 +91,7 @@
           "entry_id": "yandex_wiki:article:onboarding/sla",
           "kind": "article",
           "slug": "onboarding/sla",
-          "title": "onboarding/sla",
+          "title": "SLA, severity и эскалации",
           "url": "https://wiki.yandex.ru/onboarding/sla",
           "enabled": true,
           "include_descendants": false
@@ -100,7 +100,7 @@
           "entry_id": "yandex_wiki:article:onboarding/procedures",
           "kind": "article",
           "slug": "onboarding/procedures",
-          "title": "onboarding/procedures",
+          "title": "Операционные процедуры онбординга и поддержки",
           "url": "https://wiki.yandex.ru/onboarding/procedures",
           "enabled": true,
           "include_descendants": false
@@ -109,7 +109,7 @@
           "entry_id": "yandex_wiki:article:onboarding/handoffs",
           "kind": "article",
           "slug": "onboarding/handoffs",
-          "title": "onboarding/handoffs",
+          "title": "Handoff между сменами и владельцами кейсов",
           "url": "https://wiki.yandex.ru/onboarding/handoffs",
           "enabled": true,
           "include_descendants": false
@@ -118,7 +118,7 @@
           "entry_id": "yandex_wiki:article:onboarding/incident-communication",
           "kind": "article",
           "slug": "onboarding/incident-communication",
-          "title": "onboarding/incident-communication",
+          "title": "Коммуникация с клиентом во время инцидента",
           "url": "https://wiki.yandex.ru/onboarding/incident-communication",
           "enabled": true,
           "include_descendants": false
@@ -127,7 +127,7 @@
           "entry_id": "yandex_wiki:article:onboarding/quality-review",
           "kind": "article",
           "slug": "onboarding/quality-review",
-          "title": "onboarding/quality-review",
+          "title": "Quality review клиентских ответов",
           "url": "https://wiki.yandex.ru/onboarding/quality-review",
           "enabled": true,
           "include_descendants": false
@@ -136,7 +136,7 @@
           "entry_id": "yandex_wiki:article:onboarding/knowledge-base-maintenance",
           "kind": "article",
           "slug": "onboarding/knowledge-base-maintenance",
-          "title": "onboarding/knowledge-base-maintenance",
+          "title": "Поддержка и развитие базы знаний",
           "url": "https://wiki.yandex.ru/onboarding/knowledge-base-maintenance",
           "enabled": true,
           "include_descendants": false
@@ -145,7 +145,7 @@
           "entry_id": "yandex_wiki:article:onboarding/customer-onboarding-playbook",
           "kind": "article",
           "slug": "onboarding/customer-onboarding-playbook",
-          "title": "onboarding/customer-onboarding-playbook",
+          "title": "Playbook онбординга клиента",
           "url": "https://wiki.yandex.ru/onboarding/customer-onboarding-playbook",
           "enabled": true,
           "include_descendants": false
@@ -235,7 +235,7 @@
           "entry_id": "yandex_wiki:article:onboarding/policies",
           "kind": "article",
           "slug": "onboarding/policies",
-          "title": "onboarding/policies",
+          "title": "Политики и стандарты работы CS/Ops",
           "url": "https://wiki.yandex.ru/onboarding/policies",
           "enabled": true,
           "include_descendants": false
@@ -244,7 +244,7 @@
           "entry_id": "yandex_wiki:article:onboarding/sla",
           "kind": "article",
           "slug": "onboarding/sla",
-          "title": "onboarding/sla",
+          "title": "SLA, severity и эскалации",
           "url": "https://wiki.yandex.ru/onboarding/sla",
           "enabled": true,
           "include_descendants": false
@@ -253,7 +253,7 @@
           "entry_id": "yandex_wiki:article:onboarding/procedures",
           "kind": "article",
           "slug": "onboarding/procedures",
-          "title": "onboarding/procedures",
+          "title": "Операционные процедуры онбординга и поддержки",
           "url": "https://wiki.yandex.ru/onboarding/procedures",
           "enabled": true,
           "include_descendants": false
@@ -262,7 +262,7 @@
           "entry_id": "yandex_wiki:article:onboarding/handoffs",
           "kind": "article",
           "slug": "onboarding/handoffs",
-          "title": "onboarding/handoffs",
+          "title": "Handoff между сменами и владельцами кейсов",
           "url": "https://wiki.yandex.ru/onboarding/handoffs",
           "enabled": true,
           "include_descendants": false
@@ -271,7 +271,7 @@
           "entry_id": "yandex_wiki:article:onboarding/incident-communication",
           "kind": "article",
           "slug": "onboarding/incident-communication",
-          "title": "onboarding/incident-communication",
+          "title": "Коммуникация с клиентом во время инцидента",
           "url": "https://wiki.yandex.ru/onboarding/incident-communication",
           "enabled": true,
           "include_descendants": false
@@ -280,7 +280,7 @@
           "entry_id": "yandex_wiki:article:onboarding/quality-review",
           "kind": "article",
           "slug": "onboarding/quality-review",
-          "title": "onboarding/quality-review",
+          "title": "Quality review клиентских ответов",
           "url": "https://wiki.yandex.ru/onboarding/quality-review",
           "enabled": true,
           "include_descendants": false
@@ -289,7 +289,7 @@
           "entry_id": "yandex_wiki:article:onboarding/knowledge-base-maintenance",
           "kind": "article",
           "slug": "onboarding/knowledge-base-maintenance",
-          "title": "onboarding/knowledge-base-maintenance",
+          "title": "Поддержка и развитие базы знаний",
           "url": "https://wiki.yandex.ru/onboarding/knowledge-base-maintenance",
           "enabled": true,
           "include_descendants": false
@@ -298,7 +298,7 @@
           "entry_id": "yandex_wiki:article:onboarding/customer-onboarding-playbook",
           "kind": "article",
           "slug": "onboarding/customer-onboarding-playbook",
-          "title": "onboarding/customer-onboarding-playbook",
+          "title": "Playbook онбординга клиента",
           "url": "https://wiki.yandex.ru/onboarding/customer-onboarding-playbook",
           "enabled": true,
           "include_descendants": false

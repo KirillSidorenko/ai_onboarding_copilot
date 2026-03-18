@@ -1,6 +1,6 @@
 """
 Общий клиент для Yandex Wiki API.
-Используется и ingestion-лоадером, и seed-скриптом публикации статей.
+Используется и ingestion-лоадером, и вспомогательными sync/discovery-скриптами.
 """
 
 from __future__ import annotations
@@ -217,7 +217,7 @@ def update_page(
 def extract_page_content(page: dict[str, Any]) -> str:
     """
     Достаёт текст страницы из API-ответа.
-    Для наших seed-страниц `content` ожидается строкой, но оставляем fallback'и.
+    В большинстве ответов `content` ожидается строкой, но оставляем fallback'и.
     """
     content = page.get("content", "")
     if isinstance(content, str):
