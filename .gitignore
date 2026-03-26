@@ -19,6 +19,13 @@ chroma_db/
 # Logs
 logs/
 
+# Local UI/debug artifacts
+.playwright-cli/
+output/
+docs/one_screen_page_build_guide.md
+docs/project_description_commercial.md
+docs/project_description_from_code.md
+
 # IDE
 .vscode/
 .idea/
