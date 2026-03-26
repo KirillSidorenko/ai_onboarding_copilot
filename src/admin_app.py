@@ -28,12 +28,29 @@ from src.source_registry import (
     delete_draft_entry,
     validate_source_tree,
 )
+from src.ui_theme import apply_editorial_theme
 
 
 @st.cache_resource(show_spinner=False)
 def _start_refresh_scheduler() -> bool:
     ensure_scheduler_started()
     return True
+
+
+def _persistent_segmented_control(*, key: str, options: list[str], default: str) -> str:
+    current_value = st.session_state.get(key)
+    if current_value not in options:
+        st.session_state[key] = default
+
+    selection = st.segmented_control(
+        key,
+        options,
+        key=key,
+        selection_mode="single",
+        label_visibility="collapsed",
+        width="stretch",
+    )
+    return selection or default
 
 
 def _draft_rows(registry: dict) -> list[dict]:
@@ -283,17 +300,24 @@ st.set_page_config(
     layout="wide",
 )
 
-st.title("Управление базой знаний")
-st.markdown("Отдельное admin-приложение для draft-источников, расписания обновления и публикации KB.")
+apply_editorial_theme("admin")
 
 registry = load_registry()
 refresh_state = load_refresh_state()
 draft_errors = validate_source_tree(registry["draft"])
+active_summary = summarize_source_config({"active": registry["active"]})
+draft_summary = summarize_source_config({"active": registry["draft"]})
+
+st.title("Управление базой знаний")
+st.caption(
+    "Черновик источников редактируется отдельно от active KB. "
+    "Изменения попадают в чат только после публикации и переиндексации."
+)
 
 with st.sidebar:
     st.subheader("Active vs Draft")
-    st.caption(f"Active: {summarize_source_config({'active': registry['active']})}")
-    st.caption(f"Draft: {summarize_source_config({'active': registry['draft']})}")
+    st.caption(f"Active: {active_summary}")
+    st.caption(f"Draft: {draft_summary}")
     if refresh_state.get("status") == "running":
         st.warning(refresh_state.get("message") or "Сейчас идёт обновление KB.")
         if refresh_state.get("progress_phase"):
@@ -310,12 +334,14 @@ with st.sidebar:
 if draft_errors:
     st.error("В черновике есть проблемы:\n" + "\n".join(f"- {error}" for error in draft_errors))
 
-overview_tab, sources_tab, refresh_tab = st.tabs(["Обзор", "Источники", "Обновление знаний"])
+active_section = _persistent_segmented_control(
+    key="admin_section",
+    options=["Обзор", "Источники", "Обновление знаний"],
+    default="Обзор",
+)
 
-with overview_tab:
+if active_section == "Обзор":
     draft_rows = _draft_rows(registry)
-    active_summary = summarize_source_config({"active": registry["active"]})
-    draft_summary = summarize_source_config({"active": registry["draft"]})
 
     metric_a, metric_b, metric_c = st.columns(3)
     metric_a.metric("Active KB", active_summary)
@@ -333,7 +359,7 @@ with overview_tab:
         st.rerun()
     info_col.caption("Используйте это, если хотите отменить все неподтверждённые изменения источников.")
 
-with sources_tab:
+elif active_section == "Источники":
     st.subheader("Черновик источников")
     _render_sources_publish_panel()
 
@@ -369,22 +395,29 @@ with sources_tab:
             st.rerun()
 
     st.divider()
-    platform_tabs = st.tabs(["Google Drive", "Kaiten", "Yandex Wiki"])
-    for tab, platform_key in zip(platform_tabs, ["google_drive", "kaiten", "yandex_wiki"], strict=True):
-        with tab:
-            enabled_now = registry["draft"][platform_key].get("enabled", True)
-            toggle_label = "Отключить платформу" if enabled_now else "Включить платформу"
-            if st.button(toggle_label, key=f"platform-toggle:{platform_key}"):
-                update_draft_platform_settings(platform_key, enabled=not enabled_now)
-                st.rerun()
-            st.caption("Платформа включена" if enabled_now else "Платформа выключена")
-            entries = registry["draft"][platform_key]["entries"]
-            if not entries:
-                st.caption("Пока пусто.")
-            for entry in entries:
-                _render_entry_controls(platform_key, entry)
+    platform_label = _persistent_segmented_control(
+        key="sources_platform_section",
+        options=["Google Drive", "Kaiten", "Yandex Wiki"],
+        default="Google Drive",
+    )
+    platform_key = {
+        "Google Drive": "google_drive",
+        "Kaiten": "kaiten",
+        "Yandex Wiki": "yandex_wiki",
+    }[platform_label]
+    enabled_now = registry["draft"][platform_key].get("enabled", True)
+    toggle_label = "Отключить платформу" if enabled_now else "Включить платформу"
+    if st.button(toggle_label, key=f"platform-toggle:{platform_key}"):
+        update_draft_platform_settings(platform_key, enabled=not enabled_now)
+        st.rerun()
+    st.caption("Платформа включена" if enabled_now else "Платформа выключена")
+    entries = registry["draft"][platform_key]["entries"]
+    if not entries:
+        st.caption("Пока пусто.")
+    for entry in entries:
+        _render_entry_controls(platform_key, entry)
 
-with refresh_tab:
+else:
     st.subheader("Расписание")
     with st.form("refresh_schedule_form"):
         enabled = st.checkbox("Автообновление включено", value=refresh_state.get("enabled", False))

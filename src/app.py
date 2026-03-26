@@ -18,6 +18,7 @@ from src.copilot import answer
 from src.logger import get_escalated_questions
 from src.refresh_service import ensure_scheduler_started, load_refresh_state
 from src.source_registry import summarize_source_config, load_registry
+from src.ui_theme import apply_editorial_theme
 
 
 @st.cache_resource(show_spinner=False)
@@ -34,10 +35,13 @@ st.set_page_config(
     layout="wide",
 )
 
+apply_editorial_theme("chat")
+
 refresh_state = load_refresh_state()
 registry = load_registry(persist_if_migrated=False)
 is_maintenance = refresh_state.get("status") == "running"
 has_queued_refresh = bool(refresh_state.get("queued_action"))
+escalated = get_escalated_questions(limit=5)
 
 with st.sidebar:
     st.title("AI Onboarding Copilot")
@@ -74,7 +78,6 @@ with st.sidebar:
 
     st.divider()
     st.subheader("Пробелы в KB")
-    escalated = get_escalated_questions(limit=5)
     if escalated:
         for item in escalated:
             st.markdown(f"- _{item['question']}_")
@@ -85,7 +88,7 @@ with st.sidebar:
     st.caption("v2.0 chat app | DeepSeek V3 + ChromaDB + Streamlit")
 
 st.title("Задайте вопрос")
-st.markdown("Я отвечу на основе активной версии базы знаний. Если не найду ответ, честно скажу об этом.")
+st.caption("Чат отвечает по active базе знаний и показывает источники, на которых основан ответ.")
 
 if is_maintenance:
     st.warning("Сейчас идёт обновление базы знаний. Новые вопросы временно недоступны.")
