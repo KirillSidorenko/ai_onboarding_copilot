@@ -4,6 +4,7 @@
 !.env.example
 google_credentials.json
 token.json
+token_google_drive.json
 token_google_docs_writer.json
 
 # Python

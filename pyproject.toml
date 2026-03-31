@@ -1,12 +1,13 @@
 [project]
 name = "ai-onboarding-copilot"
 version = "1.0.0"
-description = "RAG-ассистент для онбординга новых сотрудников в SaaS-компании"
+description = "RAG-ассистент для онбординга с chat UI, admin UI и multi-source knowledge base"
 requires-python = ">=3.14"
 dependencies = [
     "openai>=1.0.0",
     "chromadb>=0.5.0",
     "sentence-transformers>=2.2.0",
+    "huggingface-hub>=0.32.0",
     "streamlit>=1.30.0",
     "pandas>=2.0.0",
     "google-api-python-client>=2.100.0",

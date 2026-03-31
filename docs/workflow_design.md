@@ -4,41 +4,42 @@
 
 ```mermaid
 flowchart TD
-    subgraph Sources["Источники знаний"]
-        GDocs["Google Docs<br/>FAQ, гайды, регламенты"]
-        Kaiten["Kaiten<br/>чек-листы, карточки, onboard tasks"]
-        Wiki["Yandex Wiki<br/>политики, SLA, процедуры"]
+    subgraph Sources["Источники"]
+        GDocs["Google Docs / Drive"]
+        Kaiten["Kaiten"]
+        Wiki["Yandex Wiki"]
     end
 
-    subgraph Ingestion["Offline ingestion pipeline"]
-        Loaders["Loaders<br/>Google Docs API<br/>Kaiten API<br/>Yandex Wiki API"]
-        Normalize["Нормализация<br/>{text, title, source_url, section}"]
-        Chunking["Chunking by sections"]
-        Embeddings["Embeddings<br/>sentence-transformers"]
-        VectorDB["ChromaDB"]
+    subgraph Control["Контур управления KB"]
+        Admin["Admin UI"]
+        Registry["source registry<br/>active + draft"]
+        Refresh["refresh service<br/>queue + scheduler"]
+        State["kb_refresh.json"]
     end
 
-    subgraph Runtime["Online answer flow"]
-        User["Пользователь<br/>новичок или тимлид"]
-        UI["Streamlit UI"]
-        Retrieval["Retrieval<br/>top-k chunks + scores"]
-        Prompt["Prompt assembly<br/>context + guardrails"]
-        LLM["DeepSeek V3"]
-        Decision["Confidence check<br/>answer vs escalation"]
-        Logger["CSV logger<br/>questions, sources, gaps"]
+    subgraph Build["Сборка active KB"]
+        Loaders["loaders"]
+        Embed["embeddings"]
+        Chroma["Chroma active collection"]
     end
 
-    GDocs --> Loaders
-    Kaiten --> Loaders
-    Wiki --> Loaders
-    Loaders --> Normalize --> Chunking --> Embeddings --> VectorDB
+    subgraph Runtime["Пользовательский runtime"]
+        Chat["Chat UI"]
+        Retrieval["retrieval + ranking"]
+        Prompt["prompt assembly"]
+        LLM["DeepSeek"]
+        Decision["confidence + escalation"]
+        Log["query_log.csv"]
+    end
 
-    User --> UI
-    UI --> Retrieval
-    VectorDB --> Retrieval
-    Retrieval --> Prompt --> LLM --> Decision --> UI
-    Decision --> Logger
-    UI --> User
+    Sources --> Loaders --> Embed --> Chroma
+    Admin --> Registry
+    Admin --> Refresh
+    Refresh --> State
+    Registry --> Loaders
+    Chat --> Retrieval --> Prompt --> LLM --> Decision --> Chat
+    Chroma --> Retrieval
+    Decision --> Log
 ```
 
 ## 2. Поток ответа на вопрос
@@ -47,35 +48,56 @@ flowchart TD
 sequenceDiagram
     autonumber
     participant User as Пользователь
-    participant UI as Streamlit UI
-    participant R as Retrieval
+    participant Chat as Chat UI
+    participant Ret as Retrieval
     participant DB as ChromaDB
-    participant C as Copilot Pipeline
-    participant LLM as DeepSeek V3
-    participant E as Escalation Logic
-    participant Log as CSV Logger
+    participant Copilot as Copilot
+    participant LLM as DeepSeek
+    participant Esc as Escalation
+    participant Log as Query log
 
-    User->>UI: Задаёт вопрос
-    UI->>R: query
-    R->>DB: similarity search
-    DB-->>R: top-k чанков + scores
-    R-->>C: контекст и metadata
-    C->>LLM: grounded prompt
-    LLM-->>C: answer + sources + confidence
-    C->>E: confidence check
+    User->>Chat: задаёт вопрос
+    Chat->>Ret: query
+    Ret->>DB: similarity search
+    DB-->>Ret: candidate chunks
+    Ret-->>Copilot: ranked context
+    Copilot->>LLM: grounded prompt
+    LLM-->>Copilot: answer + suggested sources
+    Copilot->>Esc: confidence check
 
-    alt Контекст достаточный
-        E-->>UI: Ответ с источниками
-    else Контекст слабый или ответа нет
-        E-->>UI: Эскалация к человеку
+    alt есть уверенный grounded answer
+        Esc-->>Chat: answer + citations
+    else контекста недостаточно
+        Esc-->>Chat: escalation message
     end
 
-    E->>Log: log question, answer, confidence, escalation
-    UI-->>User: Финальный ответ
+    Esc->>Log: timestamp, confidence, sources, escalation
 ```
 
-## 3. Что показывает диаграмма
+## 3. Поток публикации знаний
 
-- `Offline ingestion` отвечает за подготовку знаний и обновляется по расписанию или вручную.
-- `Online answer flow` отвечает только за runtime-запрос: retrieval, grounded generation, confidence check и логирование пробелов.
-- `Decision` отделяет полезный ответ по источникам от честной эскалации, чтобы не маскировать пробелы в KB.
+```mermaid
+sequenceDiagram
+    autonumber
+    participant Admin as Admin UI
+    participant Registry as Source Registry
+    participant Refresh as Refresh Service
+    participant Build as Ingest Pipeline
+    participant Chroma as ChromaDB
+    participant Chat as Chat UI
+
+    Admin->>Registry: изменяет draft
+    Admin->>Refresh: publish_draft
+    Refresh->>Registry: валидирует и копирует draft в active
+    Refresh->>Build: запускает ingestion
+    Build->>Chroma: собирает временную collection
+    Build->>Chroma: atomically swaps active collection
+    Refresh-->>Chat: снимает maintenance-state
+```
+
+## 4. Почему схема устроена именно так
+
+- пользовательский runtime отделён от knowledge-операций;
+- `draft` и `active` разрывают прямую связь между “редактирую источник” и “ломаю текущий чат”;
+- refresh имеет собственное состояние и прогресс, а не скрыт внутри кнопки “обновить”;
+- eval и логирование существуют как отдельный слой проверки качества, а не как ручная demo-проверка.

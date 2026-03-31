@@ -1,60 +1,68 @@
 # AI Onboarding Copilot
 
-RAG-ассистент для онбординга новых сотрудников в SaaS-компании. Отвечает на вопросы по внутренней документации с указанием источников, без галлюцинаций, с автоматической эскалацией к человеку.
+RAG-ассистент для онбординга новых сотрудников в SaaS-команде. Проект уже вырос из простого demo-чата в небольшой knowledge platform prototype: есть пользовательский chat UI, отдельная админка, черновик и опубликованная версия базы знаний, фоновые refresh-задачи и формализованный eval на 87 вопросах.
+
+## Что реально есть в репозитории
+
+- `src/app.py` — пользовательский чат, который отвечает только по `active`-версии базы знаний и показывает источники.
+- `src/admin_app.py` — админка для управления `draft`-источниками, расписанием refresh и публикацией изменений.
+- `sources/source_config.json` — реестр источников с разделением на `active` и `draft`.
+- `config/kb_refresh.json` — состояние очереди, ручного refresh и расписания.
+- `src/ingest.py` — ingestion с безопасной сборкой новой Chroma-коллекции и атомарным переключением active KB.
+- `src/retrieval.py` и `src/copilot.py` — retrieval, deterministic source reconciliation, grounded generation и escalation.
+- `eval/` — eval harness, отчёты, baseline snapshots и история качества.
+
+Текущий seed-набор активных источников:
+
+- `Google Docs`: 5 документов
+- `Kaiten`: 2 доски
+- `Yandex Wiki`: 8 страниц
 
 ## Архитектура
 
 ```mermaid
 flowchart TD
     subgraph Sources["Источники знаний"]
-        GDocs["Google Docs<br/>FAQ, гайды, глоссарий"]
-        Kaiten["Kaiten<br/>чек-листы, карточки"]
-        Wiki["Yandex Wiki<br/>политики, SLA, процедуры"]
+        GDocs["Google Docs"]
+        Kaiten["Kaiten boards"]
+        Wiki["Yandex Wiki"]
     end
 
-    subgraph Ingestion["Offline ingestion"]
-        Loaders["Loaders<br/>normalize to common schema"]
-        Chunking["Chunking + metadata"]
-        Embeddings["Embeddings<br/>Qwen3-Embedding-0.6B"]
-        VectorDB["ChromaDB"]
+    subgraph Control["Контур управления KB"]
+        Admin["Admin UI"]
+        Registry["active/draft registry"]
+        Refresh["refresh queue + scheduler"]
     end
 
-    subgraph Runtime["Online answer flow"]
-        UI["Streamlit UI<br/>chat, citations, confidence"]
-        Retrieval["Retrieval<br/>hybrid + doc-aware reranking"]
-        Prompt["Grounded prompt assembly"]
-        LLM["DeepSeek V3"]
-        Guardrails["Confidence check + escalation"]
-        Logs["CSV logs<br/>knowledge gaps"]
+    subgraph Ingestion["Сборка active KB"]
+        Loaders["Loaders"]
+        Embed["Qwen embeddings"]
+        Chroma["ChromaDB active collection"]
     end
 
-    GDocs --> Loaders
-    Kaiten --> Loaders
-    Wiki --> Loaders
-    Loaders --> Chunking --> Embeddings --> VectorDB
-    UI --> Retrieval
-    VectorDB --> Retrieval
-    Retrieval --> Prompt --> LLM --> Guardrails --> UI
-    Guardrails --> Logs
+    subgraph Runtime["Ответ на вопрос"]
+        Chat["Chat UI"]
+        Retrieve["retrieval + reranking"]
+        LLM["DeepSeek via OpenAI client"]
+        Escalate["confidence + escalation"]
+        Logs["CSV gap log"]
+    end
+
+    Sources --> Loaders --> Embed --> Chroma
+    Admin --> Registry
+    Admin --> Refresh
+    Registry --> Loaders
+    Refresh --> Loaders
+    Chat --> Retrieve --> LLM --> Escalate --> Chat
+    Chroma --> Retrieve
+    Escalate --> Logs
 ```
 
-Подробный flow: [docs/workflow_design.md](docs/workflow_design.md)
-
-## Стек
-
-| Компонент | Технология | Почему |
-|-----------|-----------|--------|
-| KB: Документы | Google Docs API | Используется повсеместно, бесплатный API |
-| KB: Задачи | Kaiten API | Российская платформа, бесплатный тариф |
-| KB: Вики | Yandex Wiki API | Enterprise-стандарт в РФ |
-| Embeddings | Qwen/Qwen3-Embedding-0.6B | Сильный multilingual retrieval baseline |
-| Vector Store | ChromaDB | Python-native, zero infra |
-| LLM | DeepSeek V3 | $0.14/1M input, доступен из РФ |
-| UI | Streamlit | Chat UI с источниками |
+Подробнее про flow и экраны: [docs/workflow_design.md](docs/workflow_design.md)
 
 ## Актуальное качество
 
-Финальный полный eval на `87` вопросах:
+Последний полный eval в репозитории: `2026-03-17`, `87` вопросов, `deepseek-chat` + `Qwen/Qwen3-Embedding-0.6B`.
 
 | Метрика | Значение |
 |---------|----------|
@@ -66,8 +74,9 @@ flowchart TD
 | Escalation accuracy | **100.0%** |
 | Avg processing time | **5897 ms** |
 
-Актуальный baseline: [eval/baseline_2026-03-17_Qwen-Qwen3-Embedding-0.6B.md](eval/baseline_2026-03-17_Qwen-Qwen3-Embedding-0.6B.md)  
-История улучшений: [eval/quality_history.md](eval/quality_history.md)
+- Последний сводный отчёт: [eval/eval_report.md](eval/eval_report.md)
+- Текущий demo-baseline: [eval/baseline_2026-03-17_Qwen-Qwen3-Embedding-0.6B.md](eval/baseline_2026-03-17_Qwen-Qwen3-Embedding-0.6B.md)
+- История улучшений: [eval/quality_history.md](eval/quality_history.md)
 
 ![Quality trend](eval/plots/quality_trend.svg)
 
@@ -81,44 +90,37 @@ cd ai_onboarding_copilot
 uv sync
 ```
 
-### 2. Настройка
+### 2. Настройка окружения
 
 ```bash
 cp .env.example .env
-# Заполните DEEPSEEK_API_KEY
 ```
 
-### 3. Индексация KB
+Что нужно подготовить:
+
+- `DEEPSEEK_API_KEY`
+- `KAITEN_API_TOKEN` и корректный `KAITEN_BASE_URL`
+- `YANDEX_OAUTH_TOKEN` и `YANDEX_CLOUD_ORG_ID`
+- `google_credentials.json` в корне проекта
+
+На первом запуске Google-интеграций создаются локальные токены `token.json` и `token_google_drive.json`. Скрипт форматирования Google Docs создаёт отдельный writer-token `token_google_docs_writer.json`.
+
+### 3. Проверить или отредактировать источники
+
+Базовый seed уже лежит в [sources/source_config.json](sources/source_config.json). Основной рабочий сценарий сейчас такой:
+
+1. поднять админку;
+2. добавить или отключить источники в `draft`;
+3. опубликовать `draft` в `active`;
+4. дождаться refresh.
+
+### 4. Собрать active KB
 
 ```bash
 uv run python -m src.ingest
 ```
 
-### 3.1. Синхронизация live-страниц Yandex Wiki
-
-Скрипт смотрит только в саму Yandex Wiki и обновляет metadata для `yandex_wiki` entries в `sources/source_config.json`:
-
-```bash
-uv run python scripts/sync_yandex_wiki.py --dry-run
-uv run python scripts/sync_yandex_wiki.py
-```
-
-После этого при необходимости перепроверьте включённые entries в `sources/source_config.json` или `src/admin_app.py`, затем заново запустите ingestion.
-
-Если API отвечает `FORCED_SYNC_REQUIRED`, откройте Yandex Wiki в браузере под тем же аккаунтом и завершите первичную авторизацию во фронтенде, затем повторите `sync_yandex_wiki.py`.
-
-### 3.2. Нормализация форматирования Google Docs
-
-Если seed-документы в Google Docs были вставлены как markdown-текст (`##`, `###`, `-`, `1.`), можно преобразовать их в нативные стили Google Docs:
-
-```bash
-uv run python scripts/reformat_google_docs.py --dry-run
-uv run python scripts/reformat_google_docs.py
-```
-
-Скрипт читает активные Google Docs из `sources/source_config.json`, превращает markdown-like заголовки и списки в `Heading`/`List` стили Google Docs и создаёт отдельный writer token в `token_google_docs_writer.json`.
-
-### 4. Запуск
+### 5. Запустить интерфейсы
 
 ```bash
 uv run streamlit run src/app.py --server.port 8501
@@ -128,183 +130,104 @@ uv run streamlit run src/admin_app.py --server.port 8502
 - Chat UI: [http://localhost:8501](http://localhost:8501)
 - Admin UI: [http://localhost:8502](http://localhost:8502)
 
-### 4.1. Какие интерфейсы есть в проекте
+### 6. Прогнать тесты
 
-В проекте два отдельных Streamlit-интерфейса:
+```bash
+uv run python -m unittest discover -s tests
+```
 
-- `src/app.py` — пользовательский чат. Отвечает только по `active` версии базы знаний.
-- `src/admin_app.py` — админка управления источниками знаний, расписанием refresh и публикацией изменений.
+## Как сейчас работает управление базой знаний
 
-Это разделение сделано специально:
+### Active и draft
 
-- пользователи продолжают задавать вопросы в чате, пока админ редактирует `draft`-источники;
-- изменения в источниках не попадают в runtime мгновенно;
-- в чат попадает только опубликованная и переиндексированная версия KB.
+- Чат всегда читает только `active`-конфигурацию источников.
+- Админка редактирует `draft`, чтобы не ломать runtime во время изменения набора документов.
+- Публикация переносит `draft` в `active` и запускает переиндексацию.
 
-### 4.2. Как работает интерфейс управления источниками
+### Refresh
 
-`src/admin_app.py` открывает экран **«Управление базой знаний»** с тремя вкладками:
+- Есть ручной запуск refresh для текущей `active` KB.
+- Есть публикация `draft + refresh` одним действием.
+- Есть простой interval scheduler в часах.
+- Во время refresh чат переходит в maintenance-состояние и не принимает новые вопросы.
 
-- `Обзор` — summary по `active` и `draft`, таблица текущих draft-источников, статус последнего refresh.
-- `Источники` — добавление, включение, выключение и удаление источников.
-- `Обновление знаний` — расписание автообновления, ручной refresh и публикация draft.
+Текущее сохранённое состояние refresh в репозитории:
 
-#### Источники
+- автообновление выключено по умолчанию;
+- последний успешный publish-refresh завершился `2026-03-20T12:23:25Z`.
 
-На вкладке `Источники` админ может:
+### Источники
 
-- вставить ссылку на Google Doc или Google Drive folder;
-- вставить ссылку на Kaiten board;
-- вставить ссылку на статью Yandex Wiki;
-- включать и выключать платформы и отдельные entries;
-- удалять entries из черновика;
-- менять `Kaiten space_id`;
-- нажать большую кнопку **«Обновить базу знаний»**, которая публикует текущий `draft` в `active` и запускает переиндексацию.
+Админка умеет распознавать и добавлять по URL:
 
-Поддерживаемая гранулярность источников в UI:
+- отдельный Google Doc;
+- папку Google Drive;
+- Kaiten board;
+- страницу Yandex Wiki.
 
-- Google: отдельный Google Doc или папка Google Drive;
-- Kaiten: доска целиком или выбранные колонки;
-- Yandex Wiki: отдельная статья или целый раздел.
+По платформам доступны такие сценарии:
 
-Важно: изменения на вкладке `Источники` сохраняются в `draft` автоматически. Пока админ не запустил публикацию, чат продолжает работать по старой `active` базе знаний.
+- Google Drive: документ или папка, опционально с подпапками.
+- Kaiten: доска целиком или выбранные колонки.
+- Yandex Wiki: отдельная статья или целый раздел с дочерними страницами.
 
-#### Обновление знаний
+## Служебные скрипты
 
-На вкладке `Обновление знаний` доступны два разных действия:
+```bash
+uv run python scripts/sync_yandex_wiki.py --dry-run
+uv run python scripts/sync_yandex_wiki.py
+```
 
-- **Обновить active KB сейчас** — переиндексировать уже опубликованные источники без изменения списка источников.
-- **Опубликовать draft и обновить KB** — взять текущий `draft`, сделать его `active` и затем переиндексировать KB.
+Скрипт синхронизирует metadata для `yandex_wiki` entries в `sources/source_config.json`.
 
-Во время refresh админка показывает:
+```bash
+uv run python scripts/reformat_google_docs.py --dry-run
+uv run python scripts/reformat_google_docs.py
+```
 
-- очередь или активный статус задачи;
-- текущую фазу (`Google Docs`, `Kaiten`, `Yandex Wiki`, `Эмбеддинги`, `ChromaDB`, `Готово`);
-- процент выполнения;
-- подробный текст текущего шага.
-
-Чат в это время показывает maintenance-статус и временно не принимает новые вопросы, пока не завершится переключение active KB.
-
-### 4.3. Где хранятся настройки админки
-
-- `sources/source_config.json` — реестр источников в модели `active` / `draft`
-- `config/kb_refresh.json` — расписание, очередь и статус refresh
-
-Обычно эти файлы не нужно редактировать вручную: основной сценарий — через `src/admin_app.py`.
+Скрипт превращает markdown-like заголовки и списки в нативное форматирование Google Docs.
 
 ## Структура проекта
 
-```
+```text
 ai_onboarding_copilot/
-├── docs/                       # PM-артефакты
-│   ├── prd.md                  # Product Requirements Document
-│   ├── roadmap.md              # Now / Next / Later
-│   ├── pm_notes.md             # Trade-off решения
-│   ├── process_as_is.md        # Текущий процесс онбординга
-│   ├── process_to_be.md        # Целевой процесс с копилотом
-│   └── workflow_design.md      # Mermaid-диаграммы архитектуры и flow
-├── sources/                    # Loaders для платформ
-│   ├── google_docs_loader.py   # Google Docs + папки Google Drive
-│   ├── google_workspace.py     # Общий readonly helper для Docs + Drive
-│   ├── kaiten_loader.py        # Kaiten REST API
-│   ├── yandex_wiki_api.py      # Общий клиент Yandex Wiki API
-│   ├── yandex_wiki_loader.py   # Yandex Wiki API
-│   └── source_config.json      # Active/draft registry источников
-├── scripts/
-│   └── sync_yandex_wiki.py     # Refresh metadata Yandex Wiki entries из live Wiki
-│   └── reformat_google_docs.py # Нормализация markdown-like Google Docs в native formatting
-├── src/                        # Core pipeline
-│   ├── ingest.py               # Load → chunk → embed → temp collection → swap
-│   ├── retrieval.py            # Query → top-k chunks
-│   ├── copilot.py              # RAG pipeline
-│   ├── escalation.py           # Confidence → escalation
-│   ├── logger.py               # CSV logging
-│   ├── source_registry.py      # Active/draft registry service
-│   ├── source_discovery.py     # URL parsing + source discovery
-│   ├── refresh_service.py      # Refresh state + publish/re-index
-│   ├── app.py                  # Streamlit chat app
-│   └── admin_app.py            # Streamlit admin app
-├── eval/                       # Evaluation
-│   ├── test_questions.csv      # 42 тестовых вопроса
-│   ├── eval_runner.py          # Автоматический прогон
-│   ├── eval_results.csv        # Результаты (после прогона)
-│   └── eval_report.md          # Отчёт (после прогона)
-├── config/
-│   ├── kb_refresh.json         # Расписание и статус refresh
-│   ├── settings.json           # Параметры pipeline
-│   └── prompts.md              # System prompt
-├── demo/
-│   └── demo_script.md          # Сценарий демо
-├── case_writeup.md             # Портфолио case writeup
-├── PLAN.md                     # Мастер-план проекта
+├── config/                # runtime config, prompt, refresh state
+├── demo/                  # сценарий демонстрации
+├── docs/                  # PRD, roadmap, process docs, workflow notes
+├── eval/                  # eval harness, baselines, metrics history
+├── scripts/               # сервисные утилиты для seed/sync/formatting
+├── sources/               # loaders и source registry
+├── src/                   # chat app, admin app, retrieval, ingest, refresh
+├── tests/                 # unit tests для registry/loaders/retrieval/refresh
+├── case_writeup.md        # portfolio case summary
+├── PLAN.md                # статус и план следующих итераций
+├── pyproject.toml
 └── requirements.txt
-```
-
-## Ключевые фичи
-
-- **Multi-source RAG:** данные из Google Docs, Kaiten, Yandex Wiki через API
-- **Separate admin app:** управление draft/active источниками, расписанием и publish/re-index
-- **Grounded answers:** ответы строго по источникам, каждый ответ со ссылкой
-- **Escalation:** при low confidence → эскалация к тимлиду + gap logging
-- **Guardrails:** защита от prompt injection, отказ на out-of-scope вопросы
-- **Evaluation:** 42 тестовых вопроса, автоматический подсчёт метрик
-
-## Evaluation
-
-Основной eval set сейчас содержит `87` вопросов и проверяет:
-
-| Категория | Кол-во | Что проверяет |
-|-----------|--------|---------------|
-| `direct_faq` | 20 | Прямые вопросы из FAQ и гайдов |
-| `paraphrase` | 4 | Перефразировки и смысловой поиск |
-| `glossary` | 8 | Определения терминов и аббревиатур |
-| `term_alias` | 22 | Русские написания, транслит, alias |
-| `out_of_scope` | 8 | Корректная эскалация |
-| `cross_doc` | 2 | Сборка ответа из нескольких источников |
-| `kaiten_*` / `wiki_*` | 23 | Реальные operational сценарии по Kaiten и Wiki |
-
-Прогон evaluation:
-
-```bash
-uv run python -m eval.eval_runner
 ```
 
 ## Known Limitations
 
-- `cross_doc` остаётся самым слабым местом: ответы, требующие синтеза из нескольких документов, всё ещё нестабильны.
-- `paraphrase` лучше, чем в baseline, но ещё не на уровне “production-ready”.
-- `kaiten_onboarding` чуть слабее, чем canonical docs/wiki: operational карточки иногда менее устойчивы к вариациям формулировки.
-- Полный eval зависит от внешнего LLM API, поэтому latency и стабильность прогона частично зависят от сети и DeepSeek.
+- `cross_doc` остаётся самым слабым сценарием: если ответ требует устойчивого синтеза нескольких документов, метрики заметно хуже.
+- `paraphrase` уже рабочий, но ещё не выглядит как “production-hard”.
+- `kaiten_onboarding` менее стабилен, чем canonical docs/wiki.
+- Persistence пока локальный: ChromaDB, JSON и CSV в репозитории подходят для demo и learning-проекта, но не для многопользовательского production.
 
-## Next Roadmap
+## Что важно про eval-артефакты
 
-- Усилить `cross_doc` через aggregation/reranking, ориентированный на multi-document evidence.
-- Поднять `paraphrase` без смены LLM: больше regression-кейсов и тонкая настройка retrieval intent routing.
-- Добавить controlled pilot с реальными пользователями и обновить eval set на основе живых вопросов.
-- Упростить demo path: прогрев модели, стабильный сценарий live demo и экспорт ключевых метрик в README/case writeup.
+- Файлы в `eval/runs/` и baseline snapshots intentionally frozen: это архивы конкретных прогонов, а не “живая” документация.
+- Если нужно обновить текущую картину качества, запускайте новый eval и затем пересобирайте историю через:
+
+```bash
+uv run python scripts/generate_eval_history.py
+```
 
 ## PM-артефакты
 
-| Документ | Описание |
-|----------|----------|
-| [PRD](docs/prd.md) | Product Requirements Document |
-| [Roadmap](docs/roadmap.md) | Now / Next / Later |
-| [PM Notes](docs/pm_notes.md) | 7 ключевых trade-off решений |
-| [Process AS-IS](docs/process_as_is.md) | Текущий процесс онбординга |
-| [Process TO-BE](docs/process_to_be.md) | Целевой процесс с копилотом |
-| [Workflow Design](docs/workflow_design.md) | Архитектура и runtime flow в Mermaid |
-| [Case Writeup](case_writeup.md) | Портфолио case writeup |
-| [Demo Script](demo/demo_script.md) | Сценарий демонстрации |
-
-## Контекст проекта
-
-Проект создан как портфолио-артефакт для перехода в AI Product Management. Демонстрирует:
-
-1. **PM-компетенции:** PRD, roadmap, trade-off analysis, process design, evaluation framework
-2. **AI/ML-компетенции:** RAG pipeline, embeddings, vector search, prompt engineering, grounded generation
-3. **Продуктовое мышление:** human-in-the-loop, escalation logic, gap analysis, iterative improvement
-4. **Знание рынка РФ:** платформы (Google Docs, Kaiten, Yandex Wiki), LLM (DeepSeek), ограничения (Notion/Confluence заблокированы)
-
----
-
-*Built by Kirill Sidorenko | AI Product Manager*
+- [docs/prd.md](docs/prd.md)
+- [docs/roadmap.md](docs/roadmap.md)
+- [docs/pm_notes.md](docs/pm_notes.md)
+- [docs/process_as_is.md](docs/process_as_is.md)
+- [docs/process_to_be.md](docs/process_to_be.md)
+- [docs/workflow_design.md](docs/workflow_design.md)
+- [case_writeup.md](case_writeup.md)
+- [demo/demo_script.md](demo/demo_script.md)

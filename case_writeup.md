@@ -1,63 +1,79 @@
 # AI Onboarding Copilot — Case Write-up
 
-**Роль:** AI Product Manager
-**Срок:** 2 недели (solo)
-**Стек:** Python · ChromaDB · DeepSeek V3 · Streamlit · Google Docs API · Kaiten API
-
----
+**Роль:** AI Product Manager  
+**Формат:** learning + portfolio project  
+**Стек:** Python, Streamlit, ChromaDB, DeepSeek, Google Docs API, Kaiten API, Yandex Wiki API
 
 ## Проблема
 
-В SaaS-компаниях среднего размера (50-200 человек) знания для онбординга новичков размазаны по нескольким платформам: Google Docs, Kaiten, Wiki, чаты, устные договорённости.
+Внутренние знания команды онбординга живут сразу в нескольких системах: Google Docs, Kaiten, Yandex Wiki, чатах и устных договорённостях. Новичок не понимает, где искать ответ, а тимлид тратит время на повторяющиеся вопросы.
 
-- **30-60 мин/день** тимлид тратит на повторяющиеся вопросы от новичков
-- **80% вопросов повторяются** от одного новичка к другому
-- **4-8 недель** до продуктивности вместо возможных 2-3
-- **1-3 часа** среднее время ответа (тимлид занят основной работой)
-- **Нет аналитики:** никто не знает, какие темы вызывают больше всего затруднений
+Типичный сбой выглядел так:
 
-Команды уже используют ChatGPT ad-hoc, но без guardrails: модель галлюцинирует политики, не ссылается на источники, не эскалирует то, чего не знает.
+1. новичок пишет вопрос в чат;
+2. тимлид отвлекается, ищет ответ по нескольким источникам;
+3. тот же вопрос через неделю задаёт следующий новичок;
+4. никто не видит, какие темы в knowledge base закрыты плохо.
 
----
+Проблема здесь не только в “долгом ответе”, а в отсутствии управляемого цикла знаний: нет безопасного способа обновлять KB, логировать пробелы и публиковать изменения без риска сломать текущий runtime.
 
 ## Решение
 
-RAG-pipeline, который отвечает на вопросы новичков строго по внутренней документации:
+Я собрал multi-source RAG-ассистента с двумя отдельными интерфейсами:
 
-1. **Ingest** — загрузка документов из Google Docs, Kaiten, Yandex Wiki через API → chunking по секциям → embeddings через SentenceTransformers → хранение в ChromaDB
-2. **Retrieve** — semantic search по запросу пользователя → hybrid retrieval с document-aware reranking, glossary-aware routing и canonical source selection
-3. **Generate** — grounded prompt + контекст → DeepSeek V3 → JSON-ответ с источниками и confidence
-4. **Escalate** — при low confidence или отсутствии контекста → эскалация к тимлиду + запись в gap log
-5. **UI** — Streamlit chat с цитированием источников, индикатором уверенности, sidebar с пробелами в KB
+- `chat UI` отвечает только по опубликованной `active` базе знаний;
+- `admin UI` управляет `draft`-источниками, расписанием refresh и публикацией изменений.
 
-**Ключевой принцип:** Human augmentation, not replacement. Копилот — first line для 70-80% вопросов, тимлид — second line для сложных/нестандартных.
+Текущий pipeline:
 
----
+1. Google Docs, Kaiten и Yandex Wiki загружаются через отдельные loaders.
+2. Источники нормализуются в единый формат чанков.
+3. Для индексации используется `Qwen/Qwen3-Embedding-0.6B`, для генерации — `deepseek-chat`.
+4. Retrieval не ограничивается простым top-k: в коде есть document-aware ranking, definition-aware bonuses и deterministic source reconciliation.
+5. Если ответа нет или уверенность низкая, система не галлюцинирует, а эскалирует вопрос человеку и пишет его в gap log.
 
-## Ключевые решения
+## Что именно shipped
 
-**Почему 3 реальные платформы (Google Docs + Kaiten + Yandex Wiki)?**
-Multi-source RAG с инструментами, которые реально используются на российском рынке. Notion заблокирован в РФ (сен 2024), Confluence — с 2022. Каждая платформа — свой API, свой формат данных, нормализация в единую схему. Это отражает production-реальность: знания компании никогда не живут в одном месте.
+### 1. Контур управления KB
 
-**Почему DeepSeek V3?**
-OpenAI API недоступен из России. DeepSeek: $0.14/1M input tokens (36x дешевле Claude Sonnet), доступен напрямую, отличное качество на русском. OpenAI-compatible API — можно заменить на любой другой LLM одной строкой в конфиге.
+- реестр источников с разделением на `active` и `draft`;
+- отдельная публикация `draft -> active`;
+- ручной refresh и interval scheduler;
+- maintenance-состояние чата во время refresh.
 
-**Почему Python, а не n8n?**
-RAG требует контроля над chunking, retrieval quality, evaluation. В n8n это неудобно и непрозрачно. Для заказчика: контент меняется в платформах (без кода), промпт — в конфиг-файле. RAGAS evaluation невозможен в n8n.
+### 2. Multi-source ingestion
 
-**Почему низкий similarity threshold (0.3)?**
-Для русскоязычных и mixed-language запросов retrieval давал более низкие scores, чем для английских формулировок. На практике для onboarding-вопросов лучше подтянуть чуть больше контекста и отфильтровать его на следующем шаге, чем агрессивно отсечь релевантный документ.
+- Google Docs и папки Google Drive;
+- Kaiten boards c опциональным фильтром по колонкам;
+- Yandex Wiki статьи и разделы.
 
----
+### 3. Runtime-контур ответа
+
+- retrieval из ChromaDB;
+- grounded prompt из `config/prompts.md`;
+- deterministic выбор финальных citations;
+- confidence + escalation;
+- CSV-лог по эскалированным вопросам.
+
+### 4. Eval-дисциплина
+
+- основной eval set на `87` вопросов;
+- regression-набор;
+- baseline snapshots в `eval/runs/`;
+- история качества и графики в `eval/quality_history.md`.
+
+### 5. Продуктовая упаковка
+
+- PRD, roadmap, process docs и workflow diagrams;
+- demo script;
+- case narrative с инженерными и продуктовыми trade-offs.
 
 ## Результаты
 
-Финальный evaluation-run на **87 тестовых вопросах** по Google Docs + Kaiten + Yandex Wiki показал, что система уже выглядит как сильный demo/portfolio проект: она стабильно отвечает на single-source onboarding-вопросы, корректно эскалирует out-of-scope запросы и прозрачно показывает источники.
+Последний полный eval в репозитории (`2026-03-17`) дал такие метрики:
 
-### Финальное состояние системы
-
-| Метрика | Финальное значение |
-|---------|--------------------|
+| Метрика | Значение |
+|---------|----------|
 | Strict pass rate | **93.7%** |
 | Answer quality rate | **98.7%** |
 | Retrieval match rate | **94.9%** |
@@ -66,81 +82,68 @@ RAG требует контроля над chunking, retrieval quality, evaluati
 | Escalation accuracy | **100.0%** |
 | Avg processing time | **5897 ms** |
 
-### Что это значит practically
+Самое важное здесь не только итоговое число, а trajectory улучшений:
 
-- `glossary = 100% strict pass`
-- `term_alias = 100% strict pass`
-- `wiki_handoffs`, `wiki_quality`, `wiki_customer_onboarding` = `100% strict pass`
-- `kaiten_support = 100% strict pass`
+- baseline на `all-MiniLM-L6-v2` был слишком слаб на русских запросах;
+- переход на мультиязычные embeddings дал первый заметный рост;
+- переход на `Qwen/Qwen3-Embedding-0.6B` и доработка retrieval/citation logic довели систему до текущего demo baseline.
 
-Остаточные слабые места всё ещё видны, но они уже локализованы:
+## Ключевые продуктовые решения
 
-- `cross_doc = 50% strict pass`
-- `paraphrase = 75%`
-- `kaiten_onboarding = 83%`
+### Почему separate `chat` и `admin`
 
-### Baseline vs multilingual A/B
+Если админ редактирует live-источники напрямую, пользовательский runtime становится непредсказуемым. Разделение на `draft` и `active` делает систему объяснимой: в чат попадает только опубликованная и переиндексированная KB.
 
-Чистый A/B-эксперимент: менялась только embedding model, при неизменных источниках, prompt'ах, eval set и retrieval thresholds.
+### Почему real-world источники, а не локальные markdown-файлы
 
-| Метрика | Baseline (`all-MiniLM-L6-v2`) | Multilingual (`paraphrase-multilingual-MiniLM-L12-v2`) | Delta |
-|---------|--------------------------------|---------------------------------------------------------|-------|
-| Strict pass rate | **42.0%** | **62.3%** | **+20.3 п.п.** |
-| Answer quality rate | **46.4%** | **65.2%** | **+18.8 п.п.** |
-| Retrieval match rate | **68.1%** | **76.8%** | **+8.7 п.п.** |
-| Citation match rate | **62.3%** | **75.4%** | **+13.1 п.п.** |
-| Avg keyword score | **51.5%** | **66.9%** | **+15.4 п.п.** |
-| Escalation accuracy | **58.4%** | **72.7%** | **+14.3 п.п.** |
-| Escalation precision | **20.0%** | **27.6%** | **+7.6 п.п.** |
-| Avg processing time | **17759 ms** | **7659 ms** | **-10100 ms** |
+Главная ценность проекта не в “чатике с векторной базой”, а в способности работать с реальными корпоративными источниками и их разной структурой данных. Это ближе к production-реальности и лучше показывает product thinking.
 
-### Что улучшилось после смены embeddings
+### Почему DeepSeek через OpenAI client
 
-- `direct_faq`: `strict pass` вырос с `40%` до `75%`
-- `paraphrase`: `25%` → `50%`
-- `kaiten_support`: `67%` → `100%`
-- `kaiten_onboarding`: `83%` → `100%`
-- `term_alias`: `32%` → `45%`
+Нужен был провайдер, доступный из РФ, но без хардкода под vendor-specific SDK. Поэтому генерация построена через `openai.OpenAI` с кастомным `base_url`.
 
-### Что произошло после A/B
+### Почему eval и архивы прогонов важнее красивого demo
 
-Замена baseline embedding model дала первый сильный прирост, но не решила всё. После этого потребовались ещё две инженерные итерации:
-
-- переход на `Qwen/Qwen3-Embedding-0.6B`
-- document-aware retrieval + deterministic source reconciliation
-- definition-aware routing для glossary/term queries
-
-Именно эти шаги довели систему до текущих `93.7% strict pass` на полном eval.
-
-### Вывод
-
-Смена baseline embedding model `all-MiniLM-L6-v2` на мультиязычную `paraphrase-multilingual-MiniLM-L12-v2` дала заметный прирост без изменения retrieval-логики. Главный эффект: система стала лучше понимать русские формулировки, транслитерированные термины и практические Kaiten-сценарии, а также чаще доводить retrieval до корректного grounded-ответа.
-
----
+Без baseline snapshots было бы трудно доказать, что улучшения пришли из retrieval и embeddings, а не из случайного удачного прогона. Исторические артефакты в `eval/runs/` намеренно не переписываются.
 
 ## Что я понял
 
-**Про RAG:** Качество retrieval определяет качество всего pipeline. Если правильный чанк не попал в top-k — никакой промпт не спасёт. Chunking strategy и embedding model важнее, чем выбор LLM.
+### Про AI-продукт
 
-**Про multi-source:** Каждая платформа — свой API, свой формат, свои edge cases. Нормализация данных в единую схему — самая трудоёмкая часть. Но именно это делает продукт ценным: пользователю не нужно знать, где хранится информация.
+Для знаний важен не только answer quality, но и operational lifecycle:
 
-**Про evaluation:** Без формализованного eval set улучшения — гадание. Eval-набор из 87 вопросов, regression set и отдельный A/B по embeddings позволили увидеть не только общий прирост, но и локализовать проблемные зоны: сначала `glossary`, потом `wiki_*`, затем source attribution.
+- как добавляются новые источники;
+- как они публикуются;
+- как обновляется runtime;
+- как пользователи видят, что система честно не знает ответ.
 
-**Про PM-подход к AI:** PRD до кода — не формальность. Определение guardrails, escalation rules, success metrics до реализации предотвратило 3 scope creep момента. AI-продукты требуют explicit constraints больше, чем классические фичи.
+### Про retrieval
 
----
+LLM не компенсирует плохой retrieval. Наибольший вклад в качество здесь дали:
+
+- лучшая embedding model;
+- логика выбора document-level evidence;
+- более строгий выбор финальных citations.
+
+### Про продуктовую рамку
+
+Хороший AI PM-проект выглядит сильнее, когда в нём есть не только inference, но и:
+
+- явные ограничения;
+- измерение качества;
+- путь для улучшения на основе gap log;
+- административный контур, который не ломает runtime.
+
+## Ограничения
+
+- `cross_doc` остаётся слабым местом;
+- `paraphrase` ещё требует усиления;
+- persistence локальная и не рассчитана на multi-user production;
+- реального пользовательского пилота пока не было.
 
 ## Следующие шаги
 
-**Controlled pilot:**
-- Запустить с реальной CS-командой (5-10 человек, 2 недели)
-- Собрать feedback (полезно / не полезно) и реальные вопросы
-- Обновить eval set на основе реальных данных
-- Проверить реальную частоту эскалаций и полезность citation UI
-
-**v2 (масштабирование):**
-- Автоматический re-ingest при обновлении документов
-- Slack / Telegram интеграция
-- Re-ranking с cross-encoder
-- Улучшение `cross_doc` и `paraphrase`
-- Admin panel для управления KB
+- усилить retrieval для multi-document ответов;
+- добавить feedback loop в chat UI;
+- собрать controlled pilot на небольшой CS/Ops-команде;
+- подготовить более production-like storage и observability для KB lifecycle.
