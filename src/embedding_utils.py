@@ -38,6 +38,10 @@ def get_embedding_model_name() -> str:
     return get_embedding_settings()["model"]
 
 
+def get_embedding_model_revision() -> str | None:
+    return get_embedding_settings().get("revision")
+
+
 def get_role_encode_kwargs(role: str) -> dict:
     role_key = f"{role}_encode_kwargs"
     return _drop_none_values(get_embedding_settings().get(role_key, {}))
@@ -46,6 +50,7 @@ def get_role_encode_kwargs(role: str) -> dict:
 def describe_embedding_protocol() -> dict:
     return {
         "model": get_embedding_model_name(),
+        "revision": get_embedding_model_revision(),
         "query_encode_kwargs": get_role_encode_kwargs("query"),
         "document_encode_kwargs": get_role_encode_kwargs("document"),
     }
@@ -85,8 +90,9 @@ def ensure_embedding_model_downloaded() -> str:
     with _DOWNLOAD_LOCK:
         if _download_path is None:
             model_name = get_embedding_model_name()
+            revision = get_embedding_model_revision()
             print(f"Проверяю/скачиваю модель из Hugging Face Hub: {model_name}")
-            _download_path = snapshot_download(repo_id=model_name)
+            _download_path = snapshot_download(repo_id=model_name, revision=revision)
             print(f"Локальный snapshot модели: {_download_path}")
     return _download_path
 
